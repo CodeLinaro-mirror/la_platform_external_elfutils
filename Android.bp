@@ -132,10 +132,12 @@ cc_library {
         "//external/bpftool",
         "//external/igt-gpu-tools",
         "//external/mesa3d",
+        "//packages/modules/Connectivity/bpf/loader", // For standalone 'netbpfloader' cli test util
     ],
     apex_available: [
         "//apex_available:platform",
-        "com.android.tethering", // For standalone bpf loader binary that depends on libbpf.
+        "com.android.tethering",
+        "com.android.uprobestats", // For standalone bpf loader binary that depends on libbpf.
     ],
     min_sdk_version: "apex_inherit",
 }
@@ -161,7 +163,8 @@ cc_library_headers {
     visibility: [":__subpackages__"],
     apex_available: [
         "//apex_available:platform",
-        "com.android.tethering", // For standalone bpf loader binary that depends on libbpf.
+        "com.android.tethering",
+        "com.android.uprobestats", // For standalone bpf loader binary that depends on libbpf.
     ],
     min_sdk_version: "apex_inherit",
 }
