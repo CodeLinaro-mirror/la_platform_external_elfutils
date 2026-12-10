@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env sh
 
 arch="$1"
 defs="$2"
