@@ -36,6 +36,7 @@
 #include <string.h>
 
 #include <libdwP.h>
+#include <system.h>
 #include "eu-search.h"
 
 static int
@@ -448,7 +449,8 @@ read_macros (Dwarf *dbg, int sec_index,
       Dwarf_Attribute nattributes[8];
       if (unlikely (proto->nforms > 8))
 	{
-	  attributesp = malloc (sizeof (Dwarf_Attribute) * proto->nforms);
+	  attributesp = reallocarray (NULL, proto->nforms,
+				   sizeof (Dwarf_Attribute));
 	  if (attributesp == NULL)
 	    {
 	      __libdw_seterrno (DWARF_E_NOMEM);

@@ -35,6 +35,7 @@
 #include <assert.h>
 
 #include <libdwP.h>
+#include <system.h>
 #include "eu-search.h"
 
 
@@ -608,7 +609,7 @@ __libdw_intern_expression (Dwarf *dbg, bool other_byte_order,
     result = libdw_alloc (dbg, Dwarf_Op, sizeof (Dwarf_Op), n);
   else
     {
-      result = malloc (sizeof *result * n);
+      result = reallocarray (NULL, n, sizeof *result);
       if (result == NULL)
 	{
 	nomem:

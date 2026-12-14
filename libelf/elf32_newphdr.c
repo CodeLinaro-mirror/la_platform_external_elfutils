@@ -141,11 +141,11 @@ elfw2(LIBELFBITS,newphdr) (Elf *elf, size_t count)
 	 elements.  */
       if (elf->state.ELFW(elf,LIBELFBITS).phdr_flags & ELF_F_MALLOCED)
 	result = (ElfW2(LIBELFBITS,Phdr) *)
-	  realloc (elf->state.ELFW(elf,LIBELFBITS).phdr,
-		   count * sizeof (ElfW2(LIBELFBITS,Phdr)));
+	  reallocarray (elf->state.ELFW(elf,LIBELFBITS).phdr, count,
+			sizeof (ElfW2(LIBELFBITS,Phdr)));
       else
 	result = (ElfW2(LIBELFBITS,Phdr) *)
-	  malloc (count * sizeof (ElfW2(LIBELFBITS,Phdr)));
+	  reallocarray (NULL, count, sizeof (ElfW2(LIBELFBITS,Phdr)));
 
       if (result == NULL)
 	__libelf_seterrno (ELF_E_NOMEM);

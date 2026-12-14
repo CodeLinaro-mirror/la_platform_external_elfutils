@@ -30,6 +30,7 @@
 # include <config.h>
 #endif
 #include "libdwP.h"
+#include <system.h>
 #include <assert.h>
 #include <stdlib.h>
 
@@ -39,7 +40,7 @@ scope_visitor (unsigned int depth, struct Dwarf_Die_Chain *die, void *arg)
   if (die->die.addr != *(void **) arg)
     return 0;
 
-  Dwarf_Die *scopes = malloc (depth * sizeof scopes[0]);
+  Dwarf_Die *scopes = reallocarray (NULL, depth, sizeof scopes[0]);
   if (scopes == NULL)
     {
       __libdw_seterrno (DWARF_E_NOMEM);

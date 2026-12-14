@@ -30,6 +30,7 @@
 # include <config.h>
 #endif
 #include "libdwP.h"
+#include <system.h>
 #include <dwarf.h>
 #include <stdlib.h>
 
@@ -38,7 +39,8 @@
 static inline int
 add_bkpt (Dwarf_Addr pc, Dwarf_Addr **bkpts, int *pnbkpts)
 {
-  Dwarf_Addr *newlist = realloc (*bkpts, ++(*pnbkpts) * sizeof newlist[0]);
+  Dwarf_Addr *newlist = reallocarray (*bkpts, ++(*pnbkpts),
+				      sizeof newlist[0]);
   if (newlist == NULL)
     {
       free (*bkpts);

@@ -34,6 +34,7 @@
 #include <assert.h>
 #include <stdlib.h>
 #include "libdwP.h"
+#include <system.h>
 #include <dwarf.h>
 
 
@@ -98,7 +99,7 @@ origin_match (unsigned int depth, struct Dwarf_Die_Chain *die, void *arg)
   */
 
   unsigned int nscopes = a->nscopes + depth;
-  Dwarf_Die *scopes = realloc (a->scopes, nscopes * sizeof scopes[0]);
+  Dwarf_Die *scopes = reallocarray (a->scopes, nscopes, sizeof scopes[0]);
   if (scopes == NULL)
     {
       /* a->scopes will be freed by dwarf_getscopes on error.  */
@@ -131,7 +132,7 @@ pc_record (unsigned int depth, struct Dwarf_Die_Chain *die, void *arg)
       /* We have hit the innermost DIE that contains the target PC.  */
 
       a->nscopes = depth + 1 - a->inlined;
-      a->scopes = malloc (a->nscopes * sizeof a->scopes[0]);
+      a->scopes = reallocarray (NULL, a->nscopes, sizeof a->scopes[0]);
       if (a->scopes == NULL)
 	{
 	  __libdw_seterrno (DWARF_E_NOMEM);
