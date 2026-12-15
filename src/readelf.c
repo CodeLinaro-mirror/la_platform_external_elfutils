@@ -6205,6 +6205,8 @@ print_debug_addr_section (Dwfl_Module *dwflmod __attribute__ ((unused)),
 	  else
 	    {
 	      /* OK, we have to parse an header first.  */
+	      if (unlikely (readendp - readp < 4))
+		goto invalid_data;
 	      unit_length = read_4ubyte_unaligned_inc (dbg, readp);
 	      if (unlikely (unit_length == 0xffffffff))
 		{
