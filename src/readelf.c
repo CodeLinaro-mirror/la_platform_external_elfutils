@@ -10699,7 +10699,7 @@ print_debug_loc_section (Dwfl_Module *dwflmod,
       if (is_debugfission)
 	{
 	  const unsigned char *locp = readp;
-	  const unsigned char *locendp = readp + data->d_size;
+	  const unsigned char *locendp = endp;
 	  if (locp >= locendp)
 	    goto invalid_data;
 
