@@ -11132,6 +11132,8 @@ print_debug_macro_section (Dwfl_Module *dwflmod __attribute__ ((unused)),
       Dwarf_Off line_offset = -1;
       if (flag & 0x02)
 	{
+	  if (unlikely (readendp - readp < (ptrdiff_t) offset_len))
+	    goto invalid_data;
 	  if (offset_len == 8)
 	    line_offset = read_8ubyte_unaligned_inc (dbg, readp);
 	  else
