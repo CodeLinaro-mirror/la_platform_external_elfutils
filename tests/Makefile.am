@@ -72,6 +72,7 @@ check_PROGRAMS = arextract arsymtest newfile saridx scnnames sectiondump \
 		  eu_search_lines eu_search_die \
 		  ar-extract-ar elf-from-memory ar-getarsym-mem \
 		  core-ioperm-huge \
+		  debug-types-no-info \
 		  readelf-badnote-name \
 		  debug-line-header-length \
 		  dwelf-dwarf-debug-sup \
@@ -159,6 +160,7 @@ TESTS = run-arextract.sh run-arsymtest.sh run-ar.sh newfile test-nlist \
 	run-readelf-const-values.sh \
 	run-readelf-cu-index.sh \
 	run-readelf-core-ioperm-huge.sh \
+	run-debug-types-no-info.sh \
 	run-readelf-badnote-name.sh \
 	run-debug-line-header-length.sh \
 	run-varlocs-self.sh run-exprlocs-self.sh \
@@ -408,6 +410,7 @@ EXTRA_DIST = run-arextract.sh run-arsymtest.sh run-ar.sh \
 	     run-readelf-const-values.sh testfile-const-values.debug.bz2 \
 	     run-readelf-cu-index.sh \
 	     run-readelf-core-ioperm-huge.sh \
+	     run-debug-types-no-info.sh \
 	     run-readelf-badnote-name.sh \
 	     run-debug-line-header-length.sh \
 	     run-addrcfi.sh run-dwarfcfi.sh \
@@ -857,6 +860,7 @@ arsymtest_LDADD = $(libelf)
 ar_extract_ar_LDADD = $(libelf)
 ar_getarsym_mem_LDADD = $(libelf)
 core_ioperm_huge_LDADD = $(libelf)
+debug_types_no_info_LDADD = $(libdw) $(libelf)
 readelf_badnote_name_LDADD = $(libelf)
 debug_line_header_length_LDADD = $(libdw) $(libelf)
 newfile_LDADD = $(libelf)

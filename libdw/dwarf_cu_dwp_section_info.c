@@ -206,6 +206,8 @@ __libdw_package_index (Dwarf *dbg, bool tu)
      Note that this will be fixed properly in DWARF 6:
      https://dwarfstd.org/issues/220708.2.html.  */
   if (index->sections[DW_SECT_INFO - 1] != UINT32_MAX
+      && (!tu || dbg->sectiondata[IDX_debug_types] == NULL)
+      && dbg->sectiondata[IDX_debug_info] != NULL
       && dbg->sectiondata[IDX_debug_info]->d_size > UINT32_MAX)
     {
       Dwarf_Package_Index *cu_index, *tu_index = NULL;

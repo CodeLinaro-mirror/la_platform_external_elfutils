@@ -296,7 +296,8 @@ __libdw_findcu_addr (Dwarf *dbg, void *addr)
 {
   search_tree *tree;
   Dwarf_Off start;
-  if (addr >= dbg->sectiondata[IDX_debug_info]->d_buf
+  if (dbg->sectiondata[IDX_debug_info] != NULL
+      && addr >= dbg->sectiondata[IDX_debug_info]->d_buf
       && addr < (dbg->sectiondata[IDX_debug_info]->d_buf
 		 + dbg->sectiondata[IDX_debug_info]->d_size))
     {
