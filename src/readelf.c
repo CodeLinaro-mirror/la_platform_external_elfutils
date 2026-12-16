@@ -13943,6 +13943,24 @@ handle_notes_data (Ebl *ebl, const GElf_Ehdr *ehdr,
     {
       const char *name = nhdr.n_namesz == 0 ? "" : data->d_buf + name_offset;
       const char *desc = data->d_buf + desc_offset;
+      char name_buf[64];
+      char *name_alloc = NULL;
+
+      /* Ensure name is NUL-terminated within n_namesz bytes before passing
+	 it to string-based helpers such as startswith,
+	 ebl_object_note_type_name, and ebl_object_note.  */
+      if (nhdr.n_namesz > 0 && memchr (name, '\0', nhdr.n_namesz) == NULL)
+	{
+	  char *copy = name_buf;
+	  if (nhdr.n_namesz >= sizeof (name_buf))
+	    {
+	      name_alloc = xmalloc ((size_t) nhdr.n_namesz + 1);
+	      copy = name_alloc;
+	    }
+	  memcpy (copy, name, nhdr.n_namesz);
+	  copy[nhdr.n_namesz] = '\0';
+	  name = copy;
+	}
 
       /* GNU Build Attributes are weird, they store most of their data
 	 into the owner name field.  Extract just the owner name
@@ -14001,6 +14019,8 @@ handle_notes_data (Ebl *ebl, const GElf_Ehdr *ehdr,
 	    ebl_object_note (ebl, nhdr.n_namesz, name, nhdr.n_type,
 			     nhdr.n_descsz, desc);
 	}
+
+      free (name_alloc);
     }
 
   if (offset == data->d_size)
