@@ -254,6 +254,7 @@ read_line_header (Dwarf *dbg, unsigned address_size,
      parsing the directory and file tables.  */
   if (unlikely (lh->header_length > (size_t) (lineendp - linep)))
     goto invalid_data;
+  lineendp = lh->header_start + lh->header_length;
 
   /* Next the minimum instruction length.  */
   if (unlikely ((size_t) (lineendp - linep) < 1))

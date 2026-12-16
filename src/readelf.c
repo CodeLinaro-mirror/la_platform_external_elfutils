@@ -9748,7 +9748,9 @@ print_debug_line_section (Dwfl_Module *dwflmod, Ebl *ebl, GElf_Ehdr *ehdr,
 	}
 
       unsigned int debug_str_offset = 0;
-      if (unlikely (linep == header_start + header_length - 4))
+      if (unlikely (header_length >= 4
+		    && header_length <= (size_t) (lineendp - header_start)
+		    && linep == header_start + header_length - 4))
 	{
 	  /* CUBINs contain an unsigned 4-byte offset */
 	  debug_str_offset = read_4ubyte_unaligned_inc (dbg, linep);
