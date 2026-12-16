@@ -3277,9 +3277,30 @@ section [%2d] '%s': entry %d has zero offset to next entry, but sh_info says the
 
 static unsigned int nverdef;
 
+/* Names of the version definitions seen so far, used to check the
+   parent references.  There is one entry per verdef in the section, so
+   the list has to be allocated on the heap.  */
+struct namelist
+{
+  const char *name;
+  struct namelist *next;
+};
+
+static void
+free_namelist (struct namelist *list)
+{
+  while (list != NULL)
+    {
+      struct namelist *next = list->next;
+      free (list);
+      list = next;
+    }
+}
+
 static void
 check_verdef (Ebl *ebl, GElf_Shdr *shdr, int idx)
 {
+  struct namelist *namelist = NULL;
   if (++nverdef == 2)
     ERROR (_("more than one version definition section present\n"));
 
@@ -3299,6 +3320,7 @@ section [%2d] '%s': sh_link does not link to string table\n"),
     no_data:
       ERROR (_("section [%2d] '%s': cannot get section data\n"),
 	     idx, section_name (ebl, idx));
+      free_namelist (namelist);
       return;
     }
 
@@ -3306,12 +3328,6 @@ section [%2d] '%s': sh_link does not link to string table\n"),
      is a BASE entry and that each index is unique.  To do the later
      we collection the information in a list which is later
      examined.  */
-  struct namelist
-  {
-    const char *name;
-    struct namelist *next;
-  } *namelist = NULL;
-  struct namelist *refnamelist = NULL;
 
   bool has_base = false;
   unsigned int offset = 0;
@@ -3385,7 +3401,7 @@ section [%2d] '%s': entry %d has duplicate version name '%s'\n"),
 		 idx, section_name (ebl, idx), cnt, name);
 	}
 
-      struct namelist *newname = alloca (sizeof (*newname));
+      struct namelist *newname = xmalloc (sizeof (*newname));
       newname->name = name;
       newname->next = namelist;
       namelist = newname;
@@ -3404,13 +3420,6 @@ section [%2d] '%s': entry %d has duplicate version name '%s'\n"),
 section [%2d] '%s': entry %d has invalid name reference in auxiliary data\n"),
 		     idx, section_name (ebl, idx), cnt);
 	      break;
-	    }
-	  else
-	    {
-	      newname = alloca (sizeof (*newname));
-	      newname->name = name;
-	      newname->next = refnamelist;
-	      refnamelist = newname;
 	    }
 
 	  if ((aux->vda_next != 0 || cnt2 + 1 < def->vd_cnt)
@@ -3454,13 +3463,13 @@ section [%2d] '%s': entry %d has zero offset to next entry, but sh_info says the
 	   idx, section_name (ebl, idx));
 
   /* Check whether the referenced names are available.  */
-  while (namelist != NULL)
+  for (struct namelist *nl = namelist; nl != NULL; nl = nl->next)
     {
       struct version_namelist *runp = version_namelist;
       while (runp != NULL)
 	{
 	  if (runp->type == ver_def
-	      && strcmp (runp->name, namelist->name) == 0)
+	      && strcmp (runp->name, nl->name) == 0)
 	    break;
 	  runp = runp->next;
 	}
@@ -3468,10 +3477,11 @@ section [%2d] '%s': entry %d has zero offset to next entry, but sh_info says the
       if (runp == NULL)
 	ERROR (_("\
 section [%2d] '%s': unknown parent version '%s'\n"),
-	       idx, section_name (ebl, idx), namelist->name);
+	       idx, section_name (ebl, idx), nl->name);
 
-      namelist = namelist->next;
     }
+
+  free_namelist (namelist);
 }
 
 static inline size_t

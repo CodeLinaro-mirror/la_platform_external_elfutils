@@ -14,6 +14,8 @@
 /ar-extract-ar
 /ar-getarsym-mem
 /core-ioperm-huge
+/elflint-verdef-huge
+/elfcmp-gaps-huge
 /asm-tst1
 /asm-tst2
 /asm-tst3

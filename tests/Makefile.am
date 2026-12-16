@@ -71,7 +71,7 @@ check_PROGRAMS = arextract arsymtest newfile saridx scnnames sectiondump \
 		  eu_search_cfi eu_search_macros \
 		  eu_search_lines eu_search_die \
 		  ar-extract-ar elf-from-memory ar-getarsym-mem \
-		  core-ioperm-huge \
+		  core-ioperm-huge elflint-verdef-huge elfcmp-gaps-huge \
 		  debug-types-no-info \
 		  readelf-badnote-name \
 		  debug-line-header-length \
@@ -159,7 +159,8 @@ TESTS = run-arextract.sh run-arsymtest.sh run-ar.sh newfile test-nlist \
 	run-readelf-compressed.sh \
 	run-readelf-const-values.sh \
 	run-readelf-cu-index.sh \
-	run-readelf-core-ioperm-huge.sh \
+	run-readelf-core-ioperm-huge.sh run-elflint-verdef-huge.sh \
+	run-elfcmp-gaps-huge.sh \
 	run-debug-types-no-info.sh \
 	run-readelf-badnote-name.sh \
 	run-debug-line-header-length.sh \
@@ -409,7 +410,8 @@ EXTRA_DIST = run-arextract.sh run-arsymtest.sh run-ar.sh \
 	     run-readelf-compressed-zstd.sh \
 	     run-readelf-const-values.sh testfile-const-values.debug.bz2 \
 	     run-readelf-cu-index.sh \
-	     run-readelf-core-ioperm-huge.sh \
+	     run-readelf-core-ioperm-huge.sh run-elflint-verdef-huge.sh \
+	     run-elfcmp-gaps-huge.sh \
 	     run-debug-types-no-info.sh \
 	     run-readelf-badnote-name.sh \
 	     run-debug-line-header-length.sh \

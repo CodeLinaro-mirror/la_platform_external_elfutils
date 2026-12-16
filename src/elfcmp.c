@@ -31,6 +31,7 @@
 #include <string.h>
 #include <unistd.h>
 
+#include <libeu.h>
 #include <printversion.h>
 #include "../libelf/elf-knowledge.h"
 #include "../libebl/libeblP.h"
@@ -153,6 +154,10 @@ main (int argc, char *argv[])
 	section is compared according to the rules of the --gaps option.
   */
   int result = 0;
+  /* Both are released at "out", which DIFFERENCE can jump to early.
+     loop_regions is the list of regions allocated for the sections.  */
+  struct region *loop_regions = NULL;
+  struct region *regionsarr = NULL;
   elf_version (EV_CURRENT);
 
   const char *const fname1 = argv[remaining];
@@ -289,11 +294,11 @@ main (int argc, char *argv[])
 
       if (gaps != gaps_ignore && (shdr1->sh_flags & SHF_ALLOC) != 0)
 	{
-	  struct region *newp = (struct region *) alloca (sizeof (*newp));
+	  struct region *newp = xmalloc (sizeof (*newp));
 	  newp->from = shdr1->sh_offset;
 	  newp->to = shdr1->sh_offset + shdr1->sh_size;
 	  newp->next = regions;
-	  regions = newp;
+	  regions = loop_regions = newp;
 
 	  ++nregions;
 	}
@@ -586,9 +591,10 @@ cannot read note section [%zu] '%s' in '%s': %s"),
   size_t size1 = 0;
   char *raw2 = NULL;
   size_t size2 = 0;
-  struct region *regionsarr = alloca (nregions * sizeof (struct region));
   if (gaps != gaps_ignore)
     {
+      regionsarr = xmalloc (nregions * sizeof (struct region));
+
       raw1 = elf_rawfile (elf1, &size1);
       if (raw1 == NULL )
 	error (2, 0, _("cannot load data of '%s': %s"),
@@ -668,6 +674,13 @@ cannot read note section [%zu] '%s' in '%s': %s"),
     }
 
  out:
+  free (regionsarr);
+  while (loop_regions != NULL)
+    {
+      struct region *next = loop_regions->next;
+      free (loop_regions);
+      loop_regions = next;
+    }
   elf_end (elf1);
   elf_end (elf2);
   ebl_closebackend (ebl1);
