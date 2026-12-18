@@ -42,10 +42,12 @@
 
 
 Ebl *
-ppc64_init (Elf *elf __attribute__ ((unused)),
+ppc64_init (Elf *elf,
 	    GElf_Half machine __attribute__ ((unused)),
 	    Ebl *eh)
 {
+  GElf_Ehdr ehdr_mem, *ehdr = gelf_getehdr (elf, &ehdr_mem);
+
   /* We handle it.  */
   ppc64_init_reloc (eh);
   HOOK (eh, reloc_simple_type);
@@ -54,7 +56,8 @@ ppc64_init (Elf *elf __attribute__ ((unused)),
   HOOK (eh, machine_flag_check);
   HOOK (eh, copy_reloc_p);
   HOOK (eh, check_special_symbol);
-  HOOK (eh, check_st_other_bits);
+  if (ehdr == NULL || (ehdr->e_flags & EF_PPC64_ABI) != 1)
+    HOOK (eh, check_st_other_bits);
   HOOK (eh, bss_plt_p);
   HOOK (eh, return_value_location);
   HOOK (eh, register_info);
@@ -72,7 +75,6 @@ ppc64_init (Elf *elf __attribute__ ((unused)),
   /* Find the function descriptor .opd table for resolve_sym_value.  */
   if (elf != NULL)
     {
-      GElf_Ehdr ehdr_mem, *ehdr = gelf_getehdr (elf, &ehdr_mem);
       size_t shstrndx;
       if (ehdr != NULL && ehdr->e_type != ET_REL
 	  && elf_getshdrstrndx (elf, &shstrndx) == 0)

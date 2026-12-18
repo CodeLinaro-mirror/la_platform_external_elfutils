@@ -130,5 +130,10 @@ ppc64_machine_flag_check (GElf_Word flags)
 bool
 ppc64_check_st_other_bits (unsigned char st_other)
 {
-  return (PPC64_LOCAL_ENTRY_OFFSET (st_other) != 0);
+  /* Check whether unexpected bits are set.  */
+  if ((st_other & ~STO_PPC64_LOCAL_MASK) != 0)
+    return false;
+
+  /* Check that the localentry encoding is valid.  */
+  return (st_other >> STO_PPC64_LOCAL_BIT) < 7;
 }
